@@ -1,0 +1,33 @@
+Create tailwindcss 
+......................
+- npm init -y
+- npm install -D tailwindcss postcss autoprefixer
+- npx --yes tailwindcss@3 init
+
+
+Update tailwind.config.js
+.........................
+npx --yes tailwindcss@3 -i ./static/src/input.css -o ./static/css/output.css --watch
+(need to run this command to generate css file)
+
+
+
+
+Use Django + social auth via Google using:
+.........................
+- pip install django-allauth
+- pip install PyJWT
+- pip show PyJWT
+- pip install requests
+# ****django-allauth
+
+# uses Google OAuth
+
+# Google OAuth needs JWT verification
+
+# JWT verification needs cryptography
+
+# Python 3.13 on Windows does NOT install it automatically****
+pip install --upgrade pip setuptools wheel
+pip install cryptography
+python -m pip install Pillow

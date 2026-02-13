@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(90deg, #fff, #e6e6e6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 60px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        
+        /* Animation area for holding buttons */
+        .animation-area {
+            position: relative;
+            height: 300px;
+            margin: 60px 0 80px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* Hands holding buttons */
+        .hands {
+            position: relative;
+            width: 400px;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .hand {
+            position: relative;
+            width: 80px;
+            height: 180px;
+            background: linear-gradient(to right, #f9c5a9, #e3a786);
+            border-radius: 40px 40px 10px 10px;
+            margin-top: 60px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            animation: handFloat 4s ease-in-out infinite;
+        }
+        
+        .hand.left {
+            transform: rotate(-15deg);
+            animation-delay: 0.5s;
+        }
+        
+        .hand.right {
+            transform: rotate(15deg);
+            animation-delay: 1s;
+        }
+        
+        /* Fingers for the hands */
+        .finger {
+            position: absolute;
+            width: 25px;
+            height: 40px;
+            background: linear-gradient(to right, #f9c5a9, #e3a786);
+            border-radius: 12px;
+            bottom: -20px;
+        }
+        
+        .left .finger {
+            right: -15px;
+        }
+        
+        .right .finger {
+            left: -15px;
+        }
+        
+        /* Buttons being held */
+        .button-holder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 60px;
+            z-index: 10;
+        }
+        
+        .dashboard-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+        
+        .admin-button {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            animation: buttonFloat 3s ease-in-out infinite;
+        }
+        
+        .teacher-button {
+            background: linear-gradient(135deg, #2193b0, #6dd5ed);
+            animation: buttonFloat 3s ease-in-out infinite;
+            animation-delay: 0.7s;
+        }
+        
+        .dashboard-button:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .dashboard-button i {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .dashboard-button .subtext {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: normal;
+            margin-top: 5px;
+        }
+        
+        /* Login reminder */
+        .login-reminder {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .login-reminder i {
+            color: #ffdd40;
+        }
+        
+        /* Glow effect on buttons */
+        .dashboard-button::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            background: inherit;
+            z-index: -1;
+            filter: blur(20px);
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+        
+        .dashboard-button:hover::after {
+            opacity: 0.7;
+        }
+        
+        /* Instructions */
+        .instructions {
+            margin-top: 30px;
+            font-size: 1.1rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+        
+        .instructions strong {
+            color: #ffdd40;
+        }
+        
+        /* Animations */
+        @keyframes handFloat {
+            0%, 100% { transform: translateY(0) rotate(-15deg); }
+            50% { transform: translateY(-20px) rotate(-15deg); }
+        }
+        
+        .right.hand {
+            animation-name: handFloatRight;
+        }
+        
+        @keyframes handFloatRight {
+            0%, 100% { transform: translateY(0) rotate(15deg); }
+            50% { transform: translateY(-20px) rotate(15deg); }
+        }
+        
+        @keyframes buttonFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 900px) {
+            .button-holder {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .hands {
+                width: 300px;
+            }
+            
+            .hand {
+                height: 150px;
+                width: 60px;
+            }
+            
+            h1 {
+                font-size: 2.8rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .animation-area {
+                height: 250px;
+                margin: 40px 0 60px;
+            }
+            
+            .dashboard-button {
+                width: 160px;
+                height: 160px;
+                font-size: 1.1rem;
+            }
+            
+            .dashboard-button i {
+                font-size: 3rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .tagline {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 800px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Welcome to Django Project</h1>
+        
+        <p class="tagline">This is the root page: http://127.0.0.1:8000/</p>
+        
+        <!-- Login Status Display -->
+        {% if user.is_authenticated %}
+        <div class="login-reminder">
+            <i class="fas fa-user-check"></i>
+            Logged in as: <strong>{{ user.username }}</strong>
+        </div>
+        {% endif %}
+        
+        <div class="animation-area">
+            <div class="hands">
+                <div class="hand left">
+                    <div class="finger"></div>
+                </div>
+                <div class="hand right">
+                    <div class="finger"></div>
+                </div>
+            </div>
+            
+            <div class="button-holder">
+                <!-- Admin Button - Links to your dashboard_view -->
+                <a href="{% url 'admin_panel:admin_dashboard' %}" class="dashboard-button admin-button">
+                    <i class="fas fa-user-shield"></i>
+                    Admin Dashboard
+                    <span class="subtext">Manage System & Users</span>
+                </a>
+                
+                <!-- Teacher Button - Update with your actual teacher URL name -->
+                <a href="{% url 'teacher_panel:teacher_dashboard' %}" class="dashboard-button teacher-button">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    Teacher Dashboard
+                    <span class="subtext">Manage Courses & Students</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p><strong>Note:</strong> The Admin Dashboard requires login. You'll be redirected to the login page if you're not authenticated.</p>
+            <p><strong>Admin Dashboard Features:</strong> Access to user management, system settings, analytics, and the UserImage model data for the logged-in user.</p>
+        </div>
+        
+        <div class="footer">
+            <p>Django Project &copy; 2023 | Local Development Server: http://127.0.0.1:8000/</p>
+        </div>
+    </div>
+
+    <script>
+        // Add interactive effects for buttons
+        document.querySelectorAll('.dashboard-button').forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                this.style.animationPlayState = 'paused';
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                this.style.animationPlayState = 'running';
+            });
+            
+            // Add click animation
+            button.addEventListener('click', function(e) {
+                // Add a visual feedback effect
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+            });
+        });
+        
+        // Add some dynamic effect to the hands
+        const hands = document.querySelectorAll('.hand');
+        hands.forEach(hand => {
+            hand.addEventListener('mouseenter', function() {
+                this.style.transform = this.classList.contains('left') 
+                    ? 'rotate(-10deg) scale(1.05)' 
+                    : 'rotate(10deg) scale(1.05)';
+            });
+            
+            hand.addEventListener('mouseleave', function() {
+                this.style.transform = this.classList.contains('left') 
+                    ? 'rotate(-15deg)' 
+                    : 'rotate(15deg)';
+            });
+        });
+    </script>
+</body>
+</html>

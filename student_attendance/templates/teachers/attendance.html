@@ -1,0 +1,146 @@
+{% extends 'base/teachers/base_teacher.html' %}
+
+{% block title %} Student Attendance - TeacherPanel {% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 bg-gray-50 min-h-screen">
+    <!-- Enhanced Filter Section -->
+    <div class="bg-white rounded-xl shadow-sm p-6 mb-6 border border-gray-200">
+        <h1 class="text-xl font-bold text-gray-800 mb-4">Search & Filter Students</h1>
+        
+        <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+            <div class="space-y-1">
+                <label class="block text-xs font-semibold text-gray-500 uppercase">Department</label>
+                <select name="department" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if filters.department|stringformat:"s" == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.code }} - {{ dept.department }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="space-y-1">
+                <label class="block text-xs font-semibold text-gray-500 uppercase">Subject</label>
+                <select name="subject_pivot" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Subjects</option>
+                    {% for sp in subject_pivots %}
+                        <option value="{{ sp.id }}" {% if filters.subject_pivot|stringformat:"s" == sp.id|stringformat:"s" %}selected{% endif %}>{{ sp.subject }} ({{ sp.code_department.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="space-y-1">
+                <label class="block text-xs font-semibold text-gray-500 uppercase">Date</label>
+                <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="space-y-1">
+                <label class="block text-xs font-semibold text-gray-500 uppercase">Student Name</label>
+                <input type="text" name="student" value="{{ filters.student }}" placeholder="Search name or ID..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+
+   
+
+    <!-- Student Table with Row-Based Accordions -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student Details</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Status</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Attendance Controls</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+
+                {% for row in attendance_rows %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="h-10 w-10 flex-shrink-0 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                                {{ row.link.student.full_name|slice:":2"|upper }}
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">{{ row.link.student.full_name }}</div>
+                                <div class="text-xs text-gray-500">ID: {{ row.link.student.student_id }} | {{ row.link.subject_pivot.subject }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span id="status-badge-{{ forloop.counter }}" class="px-2 py-1 text-xs font-semibold rounded-full {{ row.status_class }}">{{ row.status_label }}</span>
+                        {% if not row.is_scheduled %}
+                            <div class="text-[11px] text-gray-400 mt-1">Not scheduled today</div>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                        {% if row.is_scheduled %}
+                            <button type="button" onclick="toggleRowAccordion({{ forloop.counter }})" class="text-blue-600 hover:text-blue-800 font-medium text-sm flex items-center ml-auto">
+                                Manage
+                                <svg id="arrow-{{ forloop.counter }}" class="w-4 h-4 ml-1 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        {% else %}
+                            <span class="text-xs text-gray-400">Closed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if row.is_scheduled %}
+                <tr id="accordion-row-{{ forloop.counter }}" class="hidden bg-gray-50">
+                    <td colspan="3" class="px-6 py-4">
+                        <form method="post" class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border border-blue-100 rounded-lg bg-white shadow-inner">
+                            {% csrf_token %}
+                            <input type="hidden" name="student_id" value="{{ row.link.student.id }}">
+                            <input type="hidden" name="subject_pivot_id" value="{{ row.link.subject_pivot.id }}">
+                            <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                            <div class="text-sm text-gray-600">
+                                <strong>Quick Actions:</strong> Select a status to update attendance for {{ selected_date|date:"M d, Y" }}.
+                            </div>
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <input type="time" name="check_in_time" value="{{ row.record.check_in_time|default:'' }}" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500" />
+                                <input type="text" name="note" value="{{ row.record.note|default:'' }}" placeholder="Note (optional)" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500" />
+                                <button name="status" value="ACTIVE" class="flex items-center px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-md transition-all">ACTIVE</button>
+                                <button name="status" value="ABSENT" class="flex items-center px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-md transition-all">ABSENT</button>
+                                <button name="status" value="CLOSED" class="flex items-center px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold rounded-md transition-all">CLOSED</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endif %}
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="px-6 py-6 text-center text-sm text-gray-400">No students found.</td>
+                </tr>
+                {% endfor %}
+
+</tbody>
+        </table>
+    </div>
+
+</div>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+
+<script>
+    function toggleRowAccordion(id) {
+        const row = document.getElementById('accordion-row-' + id);
+        const arrow = document.getElementById('arrow-' + id);
+        
+        if (row.classList.contains('hidden')) {
+            row.classList.remove('hidden');
+            arrow.classList.add('rotate-180');
+        } else {
+            row.classList.add('hidden');
+            arrow.classList.remove('rotate-180');
+        }
+    }
+
+</script>
+{% endblock %}

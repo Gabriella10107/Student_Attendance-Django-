@@ -1,0 +1,199 @@
+{% extends 'base/admin/base_admin.html' %}
+{% block title %} Student Attendance - AdminPanel {% endblock %}
+
+{% block content %}
+<div class="p-6 bg-gray-50 min-h-screen font-sans">
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 animate-[fadeIn_0.5s_ease-out]">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 tracking-tight">Daily Attendance</h1>
+            <p class="text-sm text-gray-500 mt-1">Manage student presence records</p>
+        </div>
+        <div class="flex gap-3 mt-4 md:mt-0">
+            <button
+                class="group flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:text-blue-600 hover:border-blue-200 hover:shadow-md transition-all duration-300 transform hover:-translate-y-0.5">
+                <svg class="w-4 h-4 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                Export Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div
+        class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-8 hover:shadow-md transition-shadow duration-300">
+        
+        <form method="get" class="grid grid-cols-1 md:grid-cols-6 gap-5 items-end">
+            <div class="group md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Date From</label>
+                <input type="date" name="date_from" value="{{ filters.date_from }}"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 transition-all duration-200">
+            </div>
+            <div class="group md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Date To</label>
+                <input type="date" name="date_to" value="{{ filters.date_to }}"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 transition-all duration-200">
+            </div>
+            <div class="group">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Time From</label>
+                <input type="time" name="time_from" value="{{ filters.time_from }}"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 transition-all duration-200">
+            </div>
+            <div class="group">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Time To</label>
+                <input type="time" name="time_to" value="{{ filters.time_to }}"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 transition-all duration-200">
+            </div>
+
+            <div class="group md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Department</label>
+                <select name="department"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 cursor-pointer">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if filters.department|stringformat:"s" == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.code }} - {{ dept.department }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="group md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Subject</label>
+                <select name="subject_pivot"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 cursor-pointer">
+                    <option value="">All Subjects</option>
+                    {% for sp in subject_pivots %}
+                        <option value="{{ sp.id }}" {% if filters.subject_pivot|stringformat:"s" == sp.id|stringformat:"s" %}selected{% endif %}>
+                            {{ sp.subject }} ({{ sp.code_department.code }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="group md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Teacher</label>
+                <select name="teacher"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 cursor-pointer">
+                    <option value="">All Teachers</option>
+                    {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}" {% if filters.teacher|stringformat:"s" == teacher.id|stringformat:"s" %}selected{% endif %}>
+                            {{ teacher.get_full_name|default:teacher.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="group">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Status</label>
+                <select name="status"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 cursor-pointer">
+                    <option value="">All Status</option>
+                    {% for value,label in status_choices %}
+                        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="group">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 ml-1">Name</label>
+                <input type="text" name="name" value="{{ filters.name }}" placeholder="Student or Teacher"
+                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 transition-all duration-200">
+            </div>
+
+            <div class="md:col-span-2">
+                <button type="submit"
+                    class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-all duration-300 transform active:scale-95 shadow-lg shadow-blue-500/30">
+                    Apply Filter
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+    <!-- Table Container -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full whitespace-nowrap text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50/50 border-b border-gray-100">
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Student Info</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Subject</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Teacher</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Check In Time</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Note</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+
+                    {% for record in records %}
+                    <tr class="group hover:bg-blue-50/30 transition-colors duration-200">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="relative">
+                                    {% if record.student.image %}
+                                        <img class="h-10 w-10 rounded-full object-cover border-2 border-white shadow-sm" src="{{ record.student.image.url }}" alt="">
+                                    {% else %}
+                                        <img class="h-10 w-10 rounded-full object-cover border-2 border-white shadow-sm" src="https://ui-avatars.com/api/?name={{ record.student.full_name|urlencode }}&background=0D8ABC&color=fff" alt="">
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-900">{{ record.student.full_name }}</div>
+                                    <div class="text-xs text-gray-500">ID: {{ record.student.student_id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-700">
+                            <div class="font-medium">{{ record.subject_pivot.subject }}</div>
+                            <div class="text-xs text-gray-500">{{ record.subject_pivot.code_department.code }}</div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-700">
+                            {{ record.teacher.get_full_name|default:record.teacher.username|default:"-" }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-700">{{ record.date|date:"M d, Y" }}</td>
+                        <td class="px-6 py-4">
+                            {% if record.check_in_time %}
+                                <span class="text-sm text-gray-600 font-mono bg-gray-50 px-2 py-1 rounded">{{ record.check_in_time|time:"h:i A" }}</span>
+                            {% else %}
+                                <span class="text-xs text-gray-400">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if record.status == "ACTIVE" %}
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 border border-green-200">Active</div>
+                            {% elif record.status == "ABSENT" %}
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200">Absent</div>
+                            {% else %}
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">Closed</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ record.note|default:"" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-8 text-center text-sm text-gray-400">No attendance records found.</td>
+                    </tr>
+                    {% endfor %}
+
+</tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/30 flex justify-between items-center">
+            <span class="text-xs text-gray-500">Showing 1-10 of 450</span>
+            <div class="flex gap-2">
+                <button
+                    class="px-3 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded hover:bg-gray-50">Prev</button>
+                <button
+                    class="px-3 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded hover:bg-gray-50">Next</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,631 @@
+{% extends 'base/admin/base_admin.html' %} {% block title %} Teachers -
+AdminPanel {% endblock %} {% block content %}
+<style>
+  * {
+    font-family: "Inter", sans-serif;
+  }
+
+  .sidebar-active {
+    background-color: #4f46e5;
+    color: white;
+  }
+
+  .sidebar-active:hover {
+    background-color: #4338ca;
+  }
+
+  .status-active {
+    background-color: #d1fae5;
+    color: #065f46;
+  }
+
+  .status-onleave {
+    background-color: #fef3c7;
+    color: #92400e;
+  }
+
+  .status-inactive {
+    background-color: #fee2e2;
+    color: #991b1b;
+  }
+</style>
+<div class="flex h-screen">
+  <!-- Teachers Table -->
+  <div class="p-6">
+    {% if messages %} {% for message in messages %}
+    <div
+      class="relative mb-4 px-4 py-3 rounded-lg flex items-start justify-between {% if message.tags == 'error' %} bg-red-100 text-red-700 {% else %} bg-green-100 text-green-700 {% endif %}">
+      <span class="pr-8">{{ message }}</span>
+
+      <!-- Close Button -->
+      <button type="button" onclick="this.parentElement.remove()"
+        class="absolute top-2 right-5 text-lg font-bold leading-none {% if message.tags == 'error' %} text-red-600 hover:text-red-800 {% else %} text-green-600 hover:text-green-800 {% endif %}"
+        aria-label="Close">
+        &times;
+      </button>
+    </div>
+    {% endfor %} {% endif %}
+
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-gray-800">All Teachers</h3>
+          <p class="text-gray-500 text-sm">
+            List of all teaching staff with details
+          </p>
+        </div>
+        <button type="button" onclick="openAddTeacherModal()"
+          class="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:bg-blue-700 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2">
+          <i class="fa fa-plus"></i>
+          Add Teacher
+        </button>
+      </div>
+
+      <!-- Search Section -->
+      <div class="p-6 border-b flex justify-between items-center">
+        <div class="flex items-center space-x-4">
+  <form method="GET" action="" class="flex items-center space-x-3 relative">
+    
+    <!-- Search -->
+    <div class="relative">
+      <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+      <input
+        type="text"
+        name="search"
+        value="{{ search_query|default:'' }}"
+        placeholder="Search teachers..."
+        class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+      />
+    </div>
+
+    <!-- Status Filter -->
+    <select
+      name="status"
+      class="px-3 py-2 border border-gray-300 rounded-lg"
+    >
+      <option value="">All</option>
+      <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+    </select>
+
+    <!-- Submit -->
+    <button
+      type="submit"
+      class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+    >
+      <i class="fas fa-filter"></i>
+      <span class="ml-2">Filter</span>
+    </button>
+
+  </form>
+</div>
+
+      </div>
+
+      <!-- Teachers Table -->
+      <div class="overflow-x-auto">
+        <div class="overflow-x-auto bg-white rounded-xl shadow-lg">
+          <table class="min-w-full border border-gray-200 text-sm">
+            <!-- Header -->
+            <thead class="bg-gray-100 text-gray-700 uppercase text-xs">
+              <tr>
+                <th class="px-6 py-4 text-left">#</th>
+                <th class="px-6 py-4 text-left">Username</th>
+                <th class="px-6 py-4 text-left">Image</th>
+                <th class="px-6 py-4 text-left">Email</th>
+                <th class="px-6 py-4 text-left">Status</th>
+                <th class="px-6 py-4 text-center">Action</th>
+              </tr>
+            </thead>
+
+            <!-- Body -->
+            <tbody class="divide-y divide-gray-200">
+              {% for t in teachers %}
+              <tr class="hover:bg-gray-50 transition">
+                <!-- Corrected Auto Increment ID with pagination offset -->
+                <td class="px-6 py-4 font-medium text-gray-600">
+                  {{ forloop.counter|add:teachers.start_index|add:"-1" }}
+                </td>
+
+                <!-- Username -->
+                <td class="px-6 py-4 text-gray-800 font-semibold">
+                  {{ t.username }}
+                </td>
+
+                <!-- Image -->
+                <td class="px-6 py-4">
+                  {% if t.userimage %}
+                  <img src="{{ t.userimage.image.url }}" alt="Profile"
+                    class="w-12 h-12 rounded-full object-cover border">
+                  {% else %}
+                  <span class="text-gray-400 italic">No Image</span>
+                  {% endif %}
+                </td>
+
+                <!-- Email -->
+                <td class="px-6 py-4 text-gray-700">
+                  {{ t.email }}
+                </td>
+
+              
+                  
+                </td>
+
+                <!-- Status -->
+                <td class="px-6 py-4">
+                  {% if t.userdetails.status == "active" %}
+                  <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">
+                    Active
+                  </span>
+                  {% else %}
+                  <span class="px-3 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">
+                    Inactive
+                  </span>
+                  {% endif %}
+                </td>
+
+                <!-- Action -->
+                <td class="px-6 py-4 text-center">
+                  <a href="{% url 'admin_panel:teacher_details' t.id %}"
+                    class="text-blue-600 hover:text-blue-800 font-medium hover:underline">
+                    View
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="px-6 py-6 text-center text-gray-400">
+                  No teachers found
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REAL PAGINATION SECTION -->
+      <div class="p-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Showing count -->
+        <div class="text-gray-500">
+          {% if teachers.paginator.count > 0 %}
+          Showing {{ teachers.start_index }} to {{ teachers.end_index }} of {{ teachers.paginator.count }} teachers
+          {% else %}
+          No teachers found
+          {% endif %}
+        </div>
+
+        <!-- Pagination controls -->
+        {% if teachers.paginator.num_pages > 1 %}
+        <div class="flex items-center space-x-2">
+          <!-- First Page -->
+          {% if teachers.number > 1 %}
+          <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}"
+            class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50 transition-colors" title="First Page">
+            <i class="fas fa-angle-double-left"></i>
+          </a>
+          {% endif %}
+
+          <!-- Previous Page -->
+          {% if teachers.has_previous %}
+          <a href="?page={{ teachers.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+            class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50 transition-colors" title="Previous">
+            <i class="fas fa-chevron-left"></i>
+          </a>
+          {% else %}
+          <span class="px-3 py-1 border border-gray-300 rounded text-gray-400 cursor-not-allowed">
+            <i class="fas fa-chevron-left"></i>
+          </span>
+          {% endif %}
+
+          <!-- Page Numbers -->
+          {% for num in teachers.paginator.page_range %}
+          {% if teachers.number == num %}
+          <span class="px-3 py-1 bg-indigo-600 text-white rounded font-medium">
+            {{ num }}
+          </span>
+          {% elif num > teachers.number|add:-3 and num < teachers.number|add:3 %} <a
+            href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}"
+            class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50 transition-colors">
+            {{ num }}
+            </a>
+            {% elif num == teachers.number|add:-3 or num == teachers.number|add:3 %}
+            <span class="px-3 py-1 text-gray-500">...</span>
+            {% endif %}
+            {% endfor %}
+
+            <!-- Next Page -->
+            {% if teachers.has_next %}
+            <a href="?page={{ teachers.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+              class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50 transition-colors" title="Next">
+              <i class="fas fa-chevron-right"></i>
+            </a>
+            {% else %}
+            <span class="px-3 py-1 border border-gray-300 rounded text-gray-400 cursor-not-allowed">
+              <i class="fas fa-chevron-right"></i>
+            </span>
+            {% endif %}
+
+            <!-- Last Page -->
+            {% if teachers.number < teachers.paginator.num_pages %} <a
+              href="?page={{ teachers.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}"
+              class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50 transition-colors" title="Last Page">
+              <i class="fas fa-angle-double-right"></i>
+              </a>
+              {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- JavaScript for auto-search -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.querySelector('input[name="search"]');
+        let searchTimeout;
+
+        // Auto-submit search after typing stops
+        searchInput.addEventListener('input', function () {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(() => {
+            // Reset to page 1 when searching
+            const url = new URL(window.location);
+            url.searchParams.set('page', '1');
+            url.searchParams.set('search', this.value);
+            window.location.href = url.toString();
+          }, 800);
+        });
+
+        // Submit on Enter
+        searchInput.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const url = new URL(window.location);
+            url.searchParams.set('page', '1');
+            url.searchParams.set('search', this.value);
+            window.location.href = url.toString();
+          }
+        });
+      });
+    </script>
+
+    <!-- Additional Information Section -->
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Department Distribution -->
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">
+          Department Distribution
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-gray-700">Mathematics</span>
+              <span class="font-medium">8 teachers</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="bg-blue-500 h-2 rounded-full" style="width: 19%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-gray-700">Physics</span>
+              <span class="font-medium">6 teachers</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="bg-green-500 h-2 rounded-full" style="width: 14%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-gray-700">English</span>
+              <span class="font-medium">7 teachers</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="bg-purple-500 h-2 rounded-full" style="width: 17%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-gray-700">Chemistry</span>
+              <span class="font-medium">5 teachers</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="bg-yellow-500 h-2 rounded-full" style="width: 12%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-gray-700">History</span>
+              <span class="font-medium">4 teachers</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="bg-red-500 h-2 rounded-full" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Activity</h3>
+        <div class="space-y-4">
+          <div class="flex items-start">
+            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 mr-3">
+              <i class="fas fa-user-plus"></i>
+            </div>
+            <div>
+              <p class="font-medium">New teacher added</p>
+              <p class="text-gray-500 text-sm">
+                Dr. Robert Johnson joined the Science department
+              </p>
+              <p class="text-gray-400 text-xs mt-1">2 hours ago</p>
+            </div>
+          </div>
+          <div class="flex items-start">
+            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-3">
+              <i class="fas fa-certificate"></i>
+            </div>
+            <div>
+              <p class="font-medium">Teacher certified</p>
+              <p class="text-gray-500 text-sm">
+                Amara Rodriguez completed advanced teaching certification
+              </p>
+              <p class="text-gray-400 text-xs mt-1">1 day ago</p>
+            </div>
+          </div>
+          <div class="flex items-start">
+            <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600 mr-3">
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div>
+              <p class="font-medium">Leave request</p>
+              <p class="text-gray-500 text-sm">
+                John Smith requested leave from Nov 15-20
+              </p>
+              <p class="text-gray-400 text-xs mt-1">2 days ago</p>
+            </div>
+          </div>
+          <div class="flex items-start">
+            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-3">
+              <i class="fas fa-book"></i>
+            </div>
+            <div>
+              <p class="font-medium">Course assigned</p>
+              <p class="text-gray-500 text-sm">
+                Sarah Chen assigned to new World History course
+              </p>
+              <p class="text-gray-400 text-xs mt-1">3 days ago</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Events -->
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Upcoming Events</h3>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+            <div class="flex items-center">
+              <div class="w-12 h-12 bg-indigo-100 rounded-lg flex flex-col items-center justify-center mr-3">
+                <span class="text-indigo-600 font-bold text-lg">15</span>
+                <span class="text-indigo-600 text-xs">NOV</span>
+              </div>
+              <div>
+                <p class="font-medium">Faculty Meeting</p>
+                <p class="text-gray-500 text-sm">All teaching staff required</p>
+              </div>
+            </div>
+            <span class="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded">10:00 AM</span>
+          </div>
+          <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+            <div class="flex items-center">
+              <div class="w-12 h-12 bg-green-100 rounded-lg flex flex-col items-center justify-center mr-3">
+                <span class="text-green-600 font-bold text-lg">18</span>
+                <span class="text-green-600 text-xs">NOV</span>
+              </div>
+              <div>
+                <p class="font-medium">Professional Development</p>
+                <p class="text-gray-500 text-sm">
+                  Teaching strategies workshop
+                </p>
+              </div>
+            </div>
+            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">1:30 PM</span>
+          </div>
+          <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+            <div class="flex items-center">
+              <div class="w-12 h-12 bg-purple-100 rounded-lg flex flex-col items-center justify-center mr-3">
+                <span class="text-purple-600 font-bold text-lg">22</span>
+                <span class="text-purple-600 text-xs">NOV</span>
+              </div>
+              <div>
+                <p class="font-medium">Parent-Teacher Conference</p>
+                <p class="text-gray-500 text-sm">Schedule preparation</p>
+              </div>
+            </div>
+            <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">9:00 AM</span>
+          </div>
+          <button class="w-full mt-2 text-center text-indigo-600 hover:text-indigo-800 font-medium py-2">
+            View All Events <i class="fas fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Teacher Modal -->
+<div id="teacherModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center">
+  <!-- Modal Box -->
+  <div class="bg-white w-full max-w-xl rounded-xl shadow-lg">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-6 py-4 border-b">
+      <h3 class="text-lg font-semibold text-gray-800">Add New Teacher</h3>
+      <button type="button" onclick="closeAddTeacherModal()" class="text-gray-400 hover:text-gray-700 text-xl">
+        &times;
+      </button>
+    </div>
+
+    <!-- Body -->
+    <!-- FIX: Add action URL and correct method -->
+    <form action="{% url 'admin_panel:create_teacher' %}" method="POST" enctype="multipart/form-data"
+      class="flex flex-col max-h-[90vh]">
+      {% csrf_token %}
+
+      <!-- Scrollable Body -->
+      <div class="p-4 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-5 overflow-y-auto flex-1">
+
+        <!-- Username -->
+        <input name="username" placeholder="Username"
+          class="md:col-span-2 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" />
+
+        <!-- Email -->
+        <input type="email" name="email" placeholder="Email"
+          class="md:col-span-2 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" />
+
+        <!-- Password -->
+        <input type="password" name="password" placeholder="Password"
+          class="md:col-span-2 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" />
+
+        <!-- Avatar -->
+        <div class="md:col-span-2 flex justify-center md:justify-start">
+          <input type="file" id="imageUpload" name="image" accept="image/*" class="hidden"
+            onchange="previewAvatar(event)" />
+          <label for="imageUpload" class="relative cursor-pointer group">
+            <div class="relative w-36 h-36">
+              <img id="previewImage"
+                src="{% if user_image and user_image.image %}{{ user_image.image.url }}{% else %}/static/avatar.png{% endif %}"
+                class="w-full h-full rounded-2xl border-4 border-white shadow-lg object-cover
+                   transition-all duration-300 group-hover:scale-105 group-hover:shadow-2xl" alt="Profile Photo" />
+              <div class="absolute inset-0 rounded-2xl
+                   bg-gradient-to-t from-indigo-600/60 via-transparent to-transparent
+                   flex items-end justify-center pb-4
+                   opacity-0 group-hover:opacity-100 transition-all duration-300">
+                <span class="text-white font-medium text-sm
+                     bg-black/30 px-4 py-1.5 rounded-full backdrop-blur-sm">
+                  Change Photo
+                </span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Phone -->
+        <input name="phone" placeholder="Phone"
+          class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" />
+
+        <!-- Department -->
+        <!-- Departments & Subjects -->
+<div class="md:col-span-2">
+  <label class="block mb-2 font-semibold text-gray-700">
+    Departments & Subjects
+  </label>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto border rounded-lg p-3">
+    {% for sp in subject_pivots %}
+      <label class="flex items-center space-x-2 text-sm">
+        <input
+          type="checkbox"
+          name="subject_pivots"
+          value="{{ sp.id }}"
+          class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+        />
+        <span>
+          {{ sp.subject }} — {{ sp.code_department }}
+        </span>
+      </label>
+    {% empty %}
+      <p class="text-gray-500 text-sm">No departments available</p>
+    {% endfor %}
+  </div>
+</div>
+
+
+
+        <!-- Status -->
+        <select name="status" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      <!-- Fixed Footer -->
+      <div class="p-4 sm:p-6 border-t bg-gray-50 sticky bottom-0">
+        <button type="submit" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-semibold hover:bg-blue-700">
+          Create Teacher
+        </button>
+      </div>
+    </form>
+
+
+
+  </div>
+</div>
+<!-- Modal Box -->
+<script>
+  function openAddTeacherModal() {
+    document.getElementById("teacherModal").classList.remove("hidden");
+  }
+
+  function closeAddTeacherModal() {
+    document.getElementById("teacherModal").classList.add("hidden");
+  }
+</script>
+
+<script>
+  // Simple interaction for demo purposes
+  document.addEventListener("DOMContentLoaded", function () {
+    // Add click effect to table rows
+    const tableRows = document.querySelectorAll("tbody tr");
+    tableRows.forEach((row) => {
+      row.addEventListener("click", function () {
+        alert(
+          "Viewing teacher details. In a real application, this would open a detailed view."
+        );
+      });
+    });
+
+    // Add teacher button
+    const addTeacherBtn = document.querySelector("button.bg-indigo-600");
+    addTeacherBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      alert("Add Teacher form would open here in a real application.");
+    });
+
+    // Search functionality placeholder
+    const searchInput = document.querySelector(
+      'input[placeholder="Search teachers..."]'
+    );
+    searchInput.addEventListener("keyup", function () {
+      console.log("Searching for:", this.value);
+      // In a real app, this would filter the table
+    });
+  });
+</script>
+
+
+<script>
+  function previewAvatar(event) {
+    const input = event.target;
+    const preview = document.getElementById("previewImage");
+
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+
+      // Optional: image type validation
+      if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image file.");
+        input.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        preview.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+</script>
+
+{% endblock %}

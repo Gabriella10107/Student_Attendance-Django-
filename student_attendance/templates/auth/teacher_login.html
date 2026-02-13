@@ -1,0 +1,233 @@
+{% load socialaccount %}
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Portal</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* Background image for the whole page to show through the transparency */
+        background: url("https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80")
+          no-repeat center center/cover;
+      }
+
+      /* The main split container */
+      .main-container {
+        display: flex;
+        width: 900px;
+        height: 550px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Left Side: Image */
+      .image-section {
+        flex: 1;
+        background: url("https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&q=80")
+          no-repeat center center/cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        padding: 40px;
+        position: relative;
+      }
+
+      .image-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(37, 99, 235, 0.4); /* Blue overlay */
+      }
+
+      .image-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+      }
+
+      /* Right Side: Transparent Form */
+      .form-section {
+        flex: 1;
+        /* Glassmorphism Effect */
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px); /* Blurs the background behind it */
+        -webkit-backdrop-filter: blur(15px);
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: #fff;
+      }
+
+      .form-section h2 {
+        margin-bottom: 5px;
+        color: #fff;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+      .form-section p {
+        margin-bottom: 25px;
+        color: #e2e8f0;
+        font-size: 14px;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #fff;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        outline: none;
+        transition: 0.3s;
+      }
+
+      .form-group input::placeholder {
+        color: #cbd5e1;
+      }
+
+      .form-group input:focus {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: #fff;
+      }
+
+      .login-btn {
+        width: 100%;
+        padding: 12px;
+        background: #fff;
+        border: none;
+        border-radius: 8px;
+        color: #2563eb;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .login-btn:hover {
+        background: #f1f5f9;
+        transform: translateY(-2px);
+      }
+
+      .register-link {
+        text-align: center;
+        margin-top: 20px;
+        display: block;
+        color: #fff;
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      .register-link:hover {
+        text-decoration: underline;
+      }
+
+      .error-box {
+        background: rgba(254, 226, 226, 0.2);
+        border: 1px solid #f87171;
+        color: #fecaca;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin-bottom: 15px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .main-container {
+          width: 90%;
+          flex-direction: column;
+          height: auto;
+        }
+        .image-section {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-container">
+      <div class="image-section">
+        <div class="image-content">
+          <h1>Welcome, Educator</h1>
+          <p>Inspiring the next generation, one student at a time.</p>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Teacher Login</h2>
+        <p>Enter your credentials to continue</p>
+
+        {% if messages %} {% for message in messages %}
+        <div class="error-box">
+          <i class="fas fa-exclamation-circle"></i> {{ message }}
+        </div>
+        {% endfor %} {% endif %}
+
+        <form method="POST">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label>Username or Email</label>
+            <input
+              type="text"
+              name="username"
+              placeholder="Username or email (@kensato.edu)"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="login-btn">Sign In</button>
+
+          <hr style="margin: 20px 0; border-color: rgba(255, 255, 255, 0.3)" />
+        </form>
+
+        <!-- <a href="#" class="register-link">
+          Don't have an account? Create one
+        </a> -->
+      </div>
+    </div>
+  </body>
+</html>

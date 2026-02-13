@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}Admin Panel{% endblock %} | Student Attendance System
+    </title>
+    <link href="{% static 'css/output.css' %}" rel="stylesheet" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="{% static 'images/blue-hat.png' %}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Custom styles for sidebar animation */
+      .sidebar-collapsed {
+        width: 70px !important;
+      }
+
+      .sidebar-collapsed .sidebar-text {
+        display: none !important;
+      }
+
+      .sidebar-collapsed .logo-text {
+        display: none !important;
+      }
+
+      .sidebar-collapsed .user-details {
+        display: none !important;
+      }
+
+      .sidebar-collapsed .nav-text {
+        opacity: 0;
+        width: 0;
+      }
+
+      .sidebar-collapsed .menu-title {
+        display: none !important;
+      }
+
+      .sidebar-collapsed .badge {
+        display: none !important;
+      }
+
+      .sidebar-collapsed .storage-info {
+        display: none !important;
+      }
+
+      .sidebar-collapsed .sidebar-icon {
+        margin-right: 0 !important;
+      }
+
+      .sidebar-collapsed + .main-content {
+        margin-left: 70px !important;
+      }
+
+      .main-content {
+        transition: margin-left 0.3s ease;
+      }
+
+      /* Mobile sidebar overlay */
+      @media (max-width: 768px) {
+        .sidebar-overlay {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.5);
+          z-index: 10;
+        }
+
+        .sidebar-overlay.active {
+          display: block;
+        }
+
+        #sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.3s ease;
+        }
+
+        #sidebar.active {
+          transform: translateX(0);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 flex h-screen overflow-hidden">
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay md:hidden" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    {% include 'base/admin/sidebar.html' %}
+
+    <!-- Main content -->
+    <div
+      class="flex-1 flex flex-col overflow-hidden main-content ml-0 md:ml-64 transition-all duration-300 ease-in-out"
+    >
+      {% include 'base/admin/navbar.html' %}
+
+      <!-- Page content -->
+      <main class="flex-1 overflow-y-auto p-4 md:p-6">
+        {% block content %}{% endblock %}
+      </main>
+
+      <!-- Footer -->
+      {% include 'base/admin/footer.html' %}
+    </div>
+
+    {% block extra_js %}{% endblock %}
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const sidebar = document.getElementById("sidebar");
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const toggleSidebar = document.getElementById("toggleSidebar");
+        const toggleIcon = document.getElementById("toggleIcon");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
+        const mainContent = document.querySelector(".main-content");
+
+        // Check if sidebar state is saved in localStorage
+        const isSidebarCollapsed =
+          localStorage.getItem("sidebarCollapsed") === "true";
+
+        if (isSidebarCollapsed) {
+          collapseSidebar();
+        }
+
+        // Mobile sidebar toggle
+        if (sidebarToggle) {
+          sidebarToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("active");
+            sidebarOverlay.classList.toggle("active");
+          });
+        }
+
+        // Desktop sidebar toggle (collapse/expand)
+        if (toggleSidebar) {
+          toggleSidebar.addEventListener("click", function () {
+            if (sidebar.classList.contains("sidebar-collapsed")) {
+              expandSidebar();
+            } else {
+              collapseSidebar();
+            }
+          });
+        }
+
+        // Close sidebar when clicking overlay on mobile
+        if (sidebarOverlay) {
+          sidebarOverlay.addEventListener("click", function () {
+            sidebar.classList.remove("active");
+            sidebarOverlay.classList.remove("active");
+          });
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener("click", function (event) {
+          if (window.innerWidth < 768 && sidebar.classList.contains("active")) {
+            if (
+              !sidebar.contains(event.target) &&
+              !sidebarToggle.contains(event.target)
+            ) {
+              sidebar.classList.remove("active");
+              sidebarOverlay.classList.remove("active");
+            }
+          }
+        });
+
+        // Handle window resize
+        window.addEventListener("resize", function () {
+          if (window.innerWidth >= 768) {
+            sidebar.classList.remove("active");
+            sidebarOverlay.classList.remove("active");
+          }
+        });
+
+        function collapseSidebar() {
+          sidebar.classList.add("sidebar-collapsed");
+          toggleIcon.classList.remove("fa-chevron-left");
+          toggleIcon.classList.add("fa-chevron-right");
+          mainContent.style.marginLeft = "70px";
+          localStorage.setItem("sidebarCollapsed", "true");
+        }
+
+        function expandSidebar() {
+          sidebar.classList.remove("sidebar-collapsed");
+          toggleIcon.classList.remove("fa-chevron-right");
+          toggleIcon.classList.add("fa-chevron-left");
+          mainContent.style.marginLeft = "256px";
+          localStorage.setItem("sidebarCollapsed", "false");
+        }
+      });
+    </script>
+
+    {% if not request.user.is_authenticated or not request.user.is_staff %}
+    <script>
+      window.location.href = "{% url 'login' %}";
+    </script>
+    {% endif %}
+  </body>
+</html>

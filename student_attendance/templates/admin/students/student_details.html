@@ -1,0 +1,113 @@
+{% extends "base/admin/base_admin.html" %}
+{% load static %}
+
+{% block title %}{{ student.full_name }} - Student Details{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-4 md:p-6">
+  <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
+    
+    <!-- Left Column: Student Profile -->
+    <div class="lg:w-1/3 space-y-6">
+      <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 text-center">
+        {% if student.image %}
+        <img src="{{ student.image.url }}" alt="{{ student.full_name }}" 
+             class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-indigo-500 shadow-lg mx-auto mb-4">
+        {% else %}
+        <div class="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-4xl md:text-5xl font-bold text-indigo-600 border-4 border-indigo-500 shadow-lg mx-auto mb-4">
+          {{ student.full_name|slice:":1" }}
+        </div>
+        {% endif %}
+
+        <h1 class="text-xl md:text-2xl font-bold text-gray-800">{{ student.full_name }}</h1>
+        <p class="text-gray-500 text-sm md:text-base mt-1">ID: {{ student.student_id }}</p>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 mt-3 rounded-full {% if student.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %} text-xs md:text-sm font-semibold">
+          {{ student.is_active|yesno:"Active,Inactive" }}
+        </div>
+
+        <div class="bg-gray-50 p-3 md:p-4 rounded-xl mt-4 space-y-1.5 md:space-y-2 text-xs md:text-sm text-gray-700">
+          <div>📧 {{ student.email }}</div>
+          <div>🏛️ {{ student.subject_pivot.code_department }}</div>
+          <div>📚 {{ student.subject_pivot.subject }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Student Data -->
+    <div class="lg:w-2/3 space-y-6">
+      {% if student.description_date %}
+      <div class="bg-white p-4 md:p-6 rounded-2xl shadow-lg border border-gray-100">
+        <h2 class="text-lg md:text-xl font-semibold text-gray-800 mb-2">Student Notes</h2>
+        <p class="text-gray-700 text-sm md:text-base">{{ student.description_date }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Class Schedules -->
+      <div class="bg-white p-4 md:p-6 rounded-2xl shadow-lg border border-gray-100">
+        <h2 class="text-lg md:text-xl font-semibold text-gray-800 mb-4">Class Schedules</h2>
+
+        {% if student.schedules.all %}
+        <div class="overflow-x-auto -mx-4 md:mx-0">
+          <div class="min-w-full inline-block align-middle">
+            <div class="overflow-hidden">
+              <table class="min-w-full divide-y divide-gray-200 text-xs md:text-sm">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-3 py-2 md:px-6 md:py-3 text-left font-semibold text-gray-700">Subject</th>
+                    <th class="px-3 py-2 md:px-6 md:py-3 text-left font-semibold text-gray-700">Period</th>
+                    <th class="px-3 py-2 md:px-6 md:py-3 text-left font-semibold text-gray-700">Days</th>
+                    <th class="px-3 py-2 md:px-6 md:py-3 text-left font-semibold text-gray-700">Status</th>
+                    <th class="px-3 py-2 md:px-6 md:py-3 text-left font-semibold text-gray-700">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 bg-white">
+                  {% for schedule in student.schedules.all %}
+                  <tr class="hover:bg-gray-50 transition">
+                    <td class="px-3 py-3 md:px-6 md:py-4">
+                      <div class="font-medium">{{ schedule.subject_pivot.subject }}</div>
+                      <div class="text-gray-500 text-xs">{{ schedule.subject_pivot.code_department }}</div>
+                    </td>
+                    <td class="px-3 py-3 md:px-6 md:py-4 whitespace-nowrap">
+                      <div>{{ schedule.start_date|date:"M d, Y" }}</div>
+                      <div class="text-gray-500 text-xs">to {{ schedule.end_date|date:"M d, Y" }}</div>
+                    </td>
+                    <td class="px-3 py-3 md:px-6 md:py-4">
+                      {{ schedule.days_of_week_display }}
+                    </td>
+                    <td class="px-3 py-3 md:px-6 md:py-4">
+                      {% with today=now|date:"Y-m-d" %}
+                        {% if schedule.end_date < today %}
+                          <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-xs">Completed</span>
+                        {% elif schedule.start_date > today %}
+                          <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Upcoming</span>
+                        {% else %}
+                          <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Active</span>
+                        {% endif %}
+                      {% endwith %}
+                    </td>
+                    <td class="px-3 py-3 md:px-6 md:py-4">
+                      <div class="flex flex-col sm:flex-row gap-1 md:gap-2">
+                        <a href="#" class="px-2 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg text-xs font-medium transition text-center">
+                          Edit
+                        </a>
+                        <a href="#" class="px-2 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs font-medium transition text-center">
+                          Delete
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-6 text-sm md:text-base">No schedules found.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

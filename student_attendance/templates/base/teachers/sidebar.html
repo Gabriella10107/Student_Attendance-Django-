@@ -1,0 +1,92 @@
+<!-- templates/base/teachers/sidebar.html -->
+<aside class="pro-sidebar flex flex-col"
+       :class="{ 'minimized': !sidebarOpen }"
+       x-show="!isMobile || mobileMenu">
+
+    <!-- LOGO / BRAND -->
+    <div class="sidebar-brand flex items-center gap-3 p-4">
+        <a href="{% url 'teacher_panel:teacher_dashboard' %}">
+            <i class="fas fa-chalkboard-teacher text-2xl flex-shrink-0"></i>
+        </a>
+
+        <span class="brand-text text-xl font-semibold" x-show="sidebarOpen">
+            EduPortal
+        </span>
+
+        <button @click="sidebarOpen = !sidebarOpen"
+                class="ml-auto p-2 rounded-lg hover:bg-white/20 transition-colors flex-shrink-0"
+                :title="sidebarOpen ? 'Minimize sidebar' : 'Maximize sidebar'">
+            <i class="fas" :class="sidebarOpen ? 'fa-angle-left' : 'fa-angle-right'"></i>
+        </button>
+    </div>
+
+    <!-- NAVIGATION (SCROLLABLE) -->
+    <nav class="p-4 flex-1 overflow-y-auto">
+        <div class="space-y-2">
+
+            <!-- Dashboard -->
+            <a href="{% url 'teacher_panel:teacher_dashboard' %}"
+               class="nav-item"
+               :class="{ 'active': activeTab === 'dashboard' }"
+               @click="activeTab = 'dashboard'; mobileMenu = false">
+                <i class="nav-icon fas fa-home flex-shrink-0"></i>
+                <span class="nav-text" x-show="sidebarOpen">Dashboard</span>
+                <span class="nav-arrow" x-show="sidebarOpen">›</span>
+            </a>
+
+            <!-- Students -->
+            <a href="#"
+               class="nav-item"
+               :class="{ 'active': activeTab === 'students' }"
+               @click="activeTab = 'students'; mobileMenu = false">
+                <i class="nav-icon fas fa-users flex-shrink-0"></i>
+                <span class="nav-text" x-show="sidebarOpen">Students</span>
+                <span class="nav-badge" x-show="sidebarOpen">42</span>
+            </a>
+
+            <!-- Attendance -->
+            <a href="{% url 'teacher_panel:attendance_view' %}"
+               class="nav-item"
+               :class="{ 'active': activeTab === 'schedule' }"
+               @click="activeTab = 'schedule'; mobileMenu = false">
+                <i class="nav-icon fas fa-calendar-alt flex-shrink-0"></i>
+                <span class="nav-text" x-show="sidebarOpen">Attendance</span>
+                <span class="nav-arrow" x-show="sidebarOpen">›</span>
+            </a>
+
+        </div>
+    </nav>
+
+    <!-- USER PROFILE (FIXED BOTTOM) -->
+    <div class="sidebar-profile border-t border-gray-200 p-3">
+
+        <!-- Expanded -->
+        <div class="flex items-center" x-show="sidebarOpen">
+            <div class="relative flex-shrink-0">
+                <img src="{% if user_image and user_image.image %}{{ user_image.image.url }}{% else %}/static/avatar.png{% endif %}"
+                     alt="User"
+                     class="w-10 h-10 rounded-full object-cover border-2 border-blue-100">
+
+                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></span>
+            </div>
+
+            <div class="ml-3 min-w-0">
+                <h3 class="font-semibold text-sm truncate">
+                    {{ request.user.username }}
+                </h3>
+                <p class="text-blue-300 text-xs truncate">
+                    Teacher
+                </p>
+            </div>
+        </div>
+
+        <!-- Minimized -->
+        <div class="flex justify-center" x-show="!sidebarOpen">
+            <img src="{% if user_image and user_image.image %}{{ user_image.image.url }}{% else %}/static/avatar.png{% endif %}"
+                 alt="User"
+                 class="w-9 h-9 rounded-full object-cover border-2 border-blue-100">
+        </div>
+
+    </div>
+
+</aside>

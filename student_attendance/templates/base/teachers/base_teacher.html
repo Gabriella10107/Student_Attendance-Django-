@@ -1,0 +1,156 @@
+<!-- templates/base/teachers/base_teacher.html -->
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>{% block title %}EduPortal | Teacher Dashboard{% endblock %}</title>
+    
+    <!-- CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link href="{% static 'css/teacher_dashboard.css' %}" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/blue-hat.png' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body x-data="teacherDashboard()" class="bg-gray-50">
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" 
+         :class="{ 'active': mobileMenu }"
+         @click="mobileMenu = false">
+    </div>
+    
+    <!-- Sidebar -->
+    {% include 'base/teachers/sidebar.html' %}
+    
+    <!-- Main Content -->
+    <div class="main-content" 
+         :class="{ 'sidebar-collapsed': !sidebarOpen && !isMobile, 'sidebar-hidden': isMobile }">
+        <!-- Mobile Menu Button -->
+        <button @click="mobileMenu = !mobileMenu" class="mobile-menu-btn fixed top-4 left-4 z-40">
+            <i class="fas fa-bars text-lg"></i>
+        </button>
+        
+        <!-- Header -->
+        {% include 'base/teachers/navbar.html' %}
+        
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+            <div class="max-w-7xl mx-auto">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        {% include 'base/teachers/footer.html' %}
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+       // Add this to your existing JavaScript in base_teacher.html
+function teacherDashboard() {
+    return {
+        sidebarOpen: true,
+        mobileMenu: false,
+        activeTab: 'dashboard',
+        profileDropdown: false,
+        notificationsDropdown: false,
+        notifications: [
+            { id: 1, title: 'New assignment submitted', time: '10 min ago', read: false },
+            { id: 2, title: 'Department meeting reminder', time: '1 hour ago', read: false },
+            { id: 3, title: 'Course feedback received', time: '2 hours ago', read: true }
+        ],
+        get unreadNotifications() {
+            return this.notifications.filter(n => !n.read).length;
+        },
+        markAsRead(id) {
+            const notification = this.notifications.find(n => n.id === id);
+            if (notification && !notification.read) {
+                notification.read = true;
+            }
+        },
+        markAllAsRead() {
+            this.notifications.forEach(n => n.read = true);
+        },
+        toggleSidebar() {
+            if (this.isMobile) {
+                this.mobileMenu = !this.mobileMenu;
+            } else {
+                this.sidebarOpen = !this.sidebarOpen;
+                localStorage.setItem('teacher_sidebar_open', this.sidebarOpen);
+            }
+        },
+        // Mobile device detection
+        isMobile: false,
+        // Handle window resize
+        handleResize() {
+            this.isMobile = window.innerWidth < 768;
+            if (!this.isMobile) {
+                this.mobileMenu = false;
+            }
+            // Auto-minimize sidebar on tablet
+            if (window.innerWidth < 1024 && window.innerWidth >= 768) {
+                this.sidebarOpen = false;
+            } else if (window.innerWidth >= 1024) {
+                this.sidebarOpen = localStorage.getItem('teacher_sidebar_open') !== 'false';
+            }
+        },
+        // Initialize
+        init() {
+            this.sidebarOpen = localStorage.getItem('teacher_sidebar_open') !== 'false';
+            this.handleResize();
+            window.addEventListener('resize', () => this.handleResize());
+            
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('[x-ref="profile"]')) {
+                    this.profileDropdown = false;
+                }
+                if (!e.target.closest('[x-ref="notifications"]')) {
+                    this.notificationsDropdown = false;
+                }
+            });
+            
+            // Close mobile menu on navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    if (this.isMobile) {
+                        this.mobileMenu = false;
+                    }
+                });
+            });
+        }
+    }
+}
+        // Touch device detection
+        function isTouchDevice() {
+            return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        }
+        
+        // Add touch device class to body
+        if (isTouchDevice()) {
+            document.body.classList.add('touch-device');
+        }
+        
+        // Prevent zoom on double tap for mobile
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (event) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

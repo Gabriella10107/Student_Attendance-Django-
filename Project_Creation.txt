@@ -1,0 +1,8 @@
+python -m venv myvenv
+pip install Django 
+
+django-admin startproject myproject 
+python manage.py startapp myapp
+
+add the app path to setting.py of project folder 
+and run like (python manage.py runserver )
